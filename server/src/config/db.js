@@ -13,7 +13,11 @@ async function connectDB() {
     );
   }
 
-  const connection = await mongoose.connect(uri);
+  // Force IPv4 DNS resolution so Windows dual-stack networks connect reliably to Atlas
+  const connection = await mongoose.connect(uri, {
+    family: 4,
+    serverSelectionTimeoutMS: 10000,
+  });
   console.log(
     `MongoDB connected: ${connection.connection.host} (db: ${connection.connection.name})`
   );

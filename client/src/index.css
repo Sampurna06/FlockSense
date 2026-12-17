@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+
+  --color-canvas: #f6f7f4;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f1f3ee;
+  --color-border: #e4e7e2;
+  --color-border-strong: #cfd5cb;
+
+  --color-ink: #18221b;
+  --color-ink-secondary: #48564c;
+  --color-ink-muted: #6e7d72;
+
+  --color-brand: #14532d;
+  --color-brand-hover: #0f3f22;
+  --color-brand-tint: #ecfdf5;
+  --color-brand-border: #bbf7d0;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
