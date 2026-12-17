@@ -6,6 +6,37 @@
 
 ---
 
+## Live Deployment
+
+| Component | Platform | URL |
+| :--- | :--- | :--- |
+| **Frontend Application** | Vercel | https://flock-sense.vercel.app |
+| **Backend API** | Render | https://flocksense-api.onrender.com |
+| **Health Check** | Render | https://flocksense-api.onrender.com/api/v1/health |
+
+> **Cold-Start Note:** The backend API is hosted on Render's free tier, so the first request after a period of inactivity typically takes ~30–50 seconds to wake up.
+
+---
+
+## Screenshots
+
+### Farm Dashboard — KPIs & Flock Pulse Spotlight
+![Farm Dashboard](./docs/screenshots/dashboard.png)
+
+### Farm Dashboard — Operational Trends & Charts
+![Dashboard Trends & Charts](./docs/screenshots/dashboard-charts.png)
+
+### Daily Farm Records
+![Daily Farm Records](./docs/screenshots/daily-records.png)
+
+### Farm Expenses (INR)
+![Farm Expenses](./docs/screenshots/expenses.png)
+
+### Analytics & Reports
+![Analytics & Reports](./docs/screenshots/reports.png)
+
+---
+
 ## Core Features
 
 1. **Farm Dashboard (`/`)**
@@ -47,6 +78,7 @@
 - **Frontend:** React, Vite, React Router, Tailwind CSS, Axios, Recharts, Lucide Icons, React Hot Toast
 - **Backend:** Node.js, Express 5, Mongoose 9, Zod, Helmet, CORS, Morgan
 - **Database:** MongoDB Atlas
+- **Hosting:** Vercel (Frontend), Render (Backend)
 - **Testing:** Node.js built-in test runner (`node --test`) + Supertest
 
 ---
@@ -57,7 +89,10 @@
 FlockSense/
 ├── .gitignore
 ├── README.md
+├── docs/
+│   └── screenshots/         # Live application screenshots
 ├── client/                  # React + Vite frontend
+│   ├── vercel.json          # SPA rewrite rule for client-side routing
 │   ├── vite.config.js       # Proxies /api -> http://localhost:5000
 │   └── src/
 │       ├── api/             # Modular Axios clients
@@ -78,126 +113,3 @@ FlockSense/
         ├── services/        # batchService, dailyRecordService, flockPulseService, analyticsService
         ├── utils/           # ApiError, asyncHandler, seed.js
         └── validators/      # Zod request schemas
-```
-
----
-
-## Local Setup & Running the Application
-
-### Prerequisites
-- Node.js `v20+` (verified on `v26.15.0`)
-- A MongoDB Atlas cluster with Network Access and Database User configured
-
-### 1. Configure Environment Variables
-
-Create `server/.env` based on `server/.env.example`:
-
-```env
-PORT=5000
-NODE_ENV=development
-MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/flocksense?retryWrites=true&w=majority
-CLIENT_URL=http://localhost:5173
-```
-
-> **Security Note:** `server/.env` is excluded via `.gitignore` and must never be committed to version control.
-
-### 2. Install Dependencies
-
-```bash
-# Backend
-cd server
-npm install
-
-# Frontend
-cd ../client
-npm install
-```
-
-### 3. Load Safe Demonstration Data (Optional)
-
-```bash
-cd server
-npm run seed
-```
-
-This seeds 3 demonstration sheds (`SHED-A`, `SHED-B`, `SHED-C`), 3 demonstration batches (`DEMO-B26-01`, `DEMO-B26-02`, `DEMO-B26-00`), 29 daily logs, 8 INR expense entries, and auto-evaluated Flock Pulse operational alerts. The workspace opens directly without a mandatory login gate so reviewers can explore immediately.
-
-### 4. Run Development Servers
-
-```bash
-# Terminal 1 (Backend on http://localhost:5000)
-cd server
-npm run dev
-
-# Terminal 2 (Frontend on http://localhost:5173)
-cd client
-npm run dev
-```
-
-Open **http://localhost:5173** in your browser.
-
----
-
-## Running Tests
-
-```bash
-cd server
-npm test
-```
-
-Runs `node --test tests/*.test.js` covering:
-- Health & 404 API contracts
-- Shed placement capacity & batch metrics
-- Daily record UTC normalization, placement-date bounds, and live bird-count reconciliation
-- Flock Pulse rule evaluation, dynamic threshold customization, and non-diagnostic wording checks
-- Dashboard analytics, FCR math, INR cost-per-bird reports, CSV escaping, and Zod `400` validation rejections
-
----
-
-## API Endpoints (`/api/v1`)
-
-| Module | Endpoints |
-| :--- | :--- |
-| Health | `GET /health` |
-| Dashboard | `GET /dashboard` |
-| Sheds | `GET /sheds`, `GET /sheds/:id`, `POST /sheds`, `PATCH /sheds/:id`, `DELETE /sheds/:id` |
-| Batches | `GET /batches`, `GET /batches/:id`, `POST /batches`, `PATCH /batches/:id`, `DELETE /batches/:id` |
-| Daily Records | `GET /daily-records`, `POST /daily-records`, `PATCH /daily-records/:id`, `DELETE /daily-records/:id` |
-| Flock Pulse | `GET /alerts`, `PATCH /alerts/:id/status`, `GET /alerts/config`, `PUT /alerts/config`, `POST /alerts/config/reset`, `POST /alerts/evaluate` |
-| Expenses (INR) | `GET /expenses`, `POST /expenses`, `PATCH /expenses/:id`, `DELETE /expenses/:id` |
-| Reports | `GET /reports/batches`, `GET /reports/batches/export` |
-
----
-
-## CodeZero AI Development Experience
-
-Below are three genuine **CodeZero VS Code extension** review activities conducted during the development of FlockSense, paired with independent verification and concrete outcomes.
-
-### Activity 1: Backend Foundation & Security Review
-- **Task / Prompt Used in CodeZero:** Reviewed the initial Express server entry point and package configuration for security gaps, runtime reliability, and missing operational scripts.
-- **File(s) Involved:** `server/server.js`, `server/package.json`
-- **Key Findings:**
-  - Permissive default `cors()` configuration allowing any origin.
-  - Missing upfront `MONGODB_URI` validation and `dotenv.config()` working-directory risk when launching from outside `server/`.
-  - Missing `helmet` security headers, request size/rate-limiting safeguards, and custom Express 5 JSON 404/error handlers.
-  - Placeholder `package.json` `"main"` (`index.js`) and missing `"start"`, `"dev"`, and `"test"` scripts.
-- **Independent Verification:** Verified syntax, installed packages, env loading, and live endpoint behavior using `node --check`, `npm.cmd ls`, a `dotenv` boolean check, and `curl.exe` against `/api/v1/health`.
-- **Outcome:** Strengthened `server/server.js` (explicit `.env` path resolution and graceful shutdown), split Express configuration into `server/src/app.js` with `helmet`, `CLIENT_URL`-scoped `cors`, `100kb` JSON body limits, custom `notFound` and `errorHandler` middlewares, upfront `MONGODB_URI` validation in `server/src/config/db.js`, and working `start`, `dev`, `seed`, and `test` scripts in `server/package.json`.
-
-### Activity 2: Flock Pulse Early-Warning Engine Edge-Case Audit
-- **Task / Prompt Used in CodeZero:** Audited the pure rule-evaluation logic and configurable threshold schema for boundary conditions, division-by-zero risks, and missing unit-test cases.
-- **File(s) Involved:** `server/src/services/flockPulseService.js`, `server/src/models/FlockPulseConfig.js`
-- **Key Findings:**
-  - Confirmed the 4 core operational rules (`MORTALITY_SPIKE`, `FEED_DROP`, `WATER_FEED_RATIO`, `GROWTH_STAGNATION`) operate cleanly on standard inputs.
-  - Identified missing explicit unit-test coverage in `evaluateRecordAgainstHistory` for `0`, `1`, and `2` prior records, cumulative mortality exceeding `initialBirdCount`, zero feed/water division cases, duplicate or negative elapsed ages (`daysElapsed`), and zero historical mortality rolling-baseline behavior.
-- **Independent Verification:** Added explicit unit tests in `server/tests/flockPulse.test.js` covering all identified boundary conditions and ran `npm.cmd test`.
-- **Outcome:** Verified deterministic rule behavior across sparse histories (`0`/`1`/`2` prior logs), excess prior mortality clamping, zero feed/water inputs, negative/duplicate elapsed ages, and zero-mortality rolling baselines with all backend tests passing.
-
-### Activity 3: Frontend State & Threshold Validation Audit
-- **Task / Prompt Used in CodeZero:** Inspected the data-fetching hook and Flock Pulse rule-configuration UI for client-side validation robustness and async state safety.
-- **File(s) Involved:** `client/src/hooks/useApiQuery.js`, `client/src/pages/FlockPulsePage.jsx`, `client/src/components/flockPulse/PulseThresholdPanel.jsx`
-- **Key Findings:**
-  - Flagged incomplete JavaScript validation in `PulseThresholdPanel.jsx` for negative, `NaN`, and blank threshold inputs (where inputs relied primarily on HTML `min`/`max` attributes before submitting to Zod on the backend).
-  - Identified a potential async race condition in `useApiQuery.js` where overlapping filter changes or rapid `refetch()` calls could resolve out of order and overwrite newer state.
-- **Independent Verification:** Inspected the updated validation helper, monotonic request-ID guard, and production bundle via `npm.cmd run build`.
-- **Outcome:** Hardened `PulseThresholdPanel.jsx` with explicit bounded-number JavaScript validation (`validateBoundedNumber` + `noValidate`) for every threshold field and added a monotonic request-ID & unmount guard in `useApiQuery.js` to prevent stale async responses from overwriting newer UI state.
